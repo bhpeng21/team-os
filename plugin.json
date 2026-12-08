@@ -1,0 +1,12 @@
+{
+  "name": "team-os",
+  "displayName": "Team OS",
+  "version": "1.0.0",
+  "description": "跨厂商多 Agent 矩阵项目工作系统：支持一键立项与跨界领航（project-kickoff）、L1-L4 分级沙盒盲审与赛马调度（team-dispatch）、项目记忆沉淀与借力外部开源进化（evolve）。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "使用 project-kickoff 帮我立项创建一个新项目",
+    "调用 team-dispatch 启动跨家沙盒盲审并输出一页纸决策简报",
+    "运行 evolve 沉淀本次结论到项目记忆并检查可固化的动作"
+  ]
+}
