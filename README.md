@@ -51,7 +51,7 @@ chmod +x "./install.sh" && "./install.sh"
 
 ## 四、当前模型与思考强度标准
 
-- **Antigravity 子 Agent**：L1~L4 默认统一使用 **Gemini 4 Neon**（`Model: "flash"`）；L3/L4 复杂任务按需升级为 **Gemini 4 Carbon High**（`Model: "pro"` / `"inherit"`）。
+- **Antigravity 子 Agent**：L1~L4 统一使用 **`Model: "inherit"`**（100% 继承你在主窗口选定的模型与思考强度，如日常高频用 `Gemini 4 Neon (Extra High)`，深度攻关用 `Gemini 4 Carbon (High)`）。
 - **OpenAI Codex**：L1~L4 默认统一使用 **`gpt-6.2-sol` + `xhigh`（极高档）**；L3/L4 按需通过 `--escalate` 升级为 **`gpt-6.2-astra` + `xhigh`**。
 - **Claude**：L1~L4 默认统一使用 **Opus 5.5（`--model opus --effort xhigh` 超高档）**。
 

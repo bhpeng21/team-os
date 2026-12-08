@@ -16,7 +16,7 @@ description: >-
 
 1. **模式 A：单兵快办（L1~L2，`Eco` 或随手快问）**
    - *适用*：查实时行情异动、快讯解读、日常语言对练、小范围代码微调。
-   - *执行*：主管直接调用工具或派 1 个内部 **`flash`（Gemini 4 Neon）** 子 Agent 秒级闭环，**默认不唤醒外部 CLI 浪费配额**。
+   - *执行*：主管直接调用工具或派 1 个内部 `Model: "inherit"` 子 Agent 秒级闭环，**默认不唤醒外部 CLI 浪费配额**。
 2. **模式 B：主创 + 1 轮沙盒盲审挑刺（L3 主力，重仓/攻关升 L4）**
    - *适用*：美股标的深度评估、关键架构方案定型、GitLab 核心代码合并前交叉审查。
    - *铁律*：**默认只跑 1 轮背靠背物理隔离盲审，直接收卷提炼分歧表**；严禁默认拉多轮群聊嘴仗（仅当用户看完简报主动点名追问某条分歧时，才单点定向追问）。
@@ -29,8 +29,8 @@ description: >-
 ## Step 2：执行模式 B / 模式 C 的标准四步流水线
 
 ### 1. 读项目记忆 & 锁定唯一客观事实底稿（L1 Fact Lock）
-- 先读取项目 `<project>/memory/` 下的长期背景、个人红线 `guardrails.md` 及相关标的/模块活页档案。
-- 派出内部 **`flash` 级子 Agent（数据情报官）** 采集最新确定性事实（如美股项目调用 `market-realtime` 获取实时盘前盘后价、分时 K 线、`^VIX`、`^TNX`、突发新闻，并结合 `search_web` 核查最新财报/指引；代码项目提取相关文件与 Git Diff）。
+- **先读取项目记忆** `<project>/memory/` 下的长期背景、个人红线 `guardrails.md` 及相关标的/模块活页档案。
+- 派出内部子 Agent（`Model: "inherit"`，扮演数据情报官）采集最新确定性事实（如美股项目调用 `market-realtime` 获取实时盘前盘后价、分时 K 线、`^VIX`、`^TNX`、突发新闻，并结合 `search_web` 核查最新财报/指引；代码项目提取相关文件与 Git Diff）。
 - **事实底稿严禁掺杂主观买点或推荐倾向**，确保干净交接（Clean Handoff）。
 
 ### 2. 初始化物理隔离工位（防偷看 / 防串味）
@@ -55,7 +55,7 @@ python3 "<本技能目录>/scripts/init_task_workbench.py" \
 ### 3. 跨端并发沙盒唤醒
 **同时并发**启动各路角色（写作期间其他方报告尚未生成，且工作区被沙盒锁定在各自工位子目录内，100% 物理防偷看）：
 
-- **Antigravity 内部席位**：使用 `invoke_subagent` 并行启动（例如美股同时启动 `long-fundamental` 中长线多头与 `short-trader` 短线量价交易员，物理拆开长短线视角）。**L1~L4 默认统一传 `Model: "flash"`（即 Gemini 4 Neon）**；在 **L3 / L4** 若主管判断任务逻辑复杂度超出 Neon 承载范围，可动态上调传 **`Model: "pro"` 或 `"inherit"`（即 Gemini 4 Carbon High）**。
+- **Antigravity 内部席位**：使用 `invoke_subagent` 并行启动（例如美股同时启动 `long-fundamental` 中长线多头与 `short-trader` 短线量价交易员，物理拆开长短线视角），**L1~L4 统一传 `Model: "inherit"`**（100% 继承主窗口你选定的模型与思考强度）。
 - **Codex 与 Claude 外部异构席位**：调用 [dispatch_external.sh](./scripts/dispatch_external.sh) 并行运行（默认统一为 Codex `gpt-6.2-sol` + `xhigh` 极高档，L3/L4 复杂任务可加 `--escalate` 上调为 `gpt-6.2-astra` + `xhigh`；Claude 统一为 `opus` 即 Opus 5.5 + `xhigh` 超高档）：
   ```bash
   "<本技能目录>/scripts/dispatch_external.sh" \
