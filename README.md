@@ -56,3 +56,9 @@ chmod +x "./install.sh" && "./install.sh"
 - **Claude**：L1~L4 默认统一使用 **Opus 5.5（`--model opus --effort xhigh` 超高档）**。
 
 详细映射见 `skills/team-dispatch/references/model-routing.md`。
+
+---
+
+## 五、后续进化路线备忘录
+
+已论证定型的下一阶段架构升级（2 层扁平跨厂商工蜂池、`spec-build` 工程构建技能、`memory/` 冷热扩容、NotebookLM 人机双轨研习库）详见 [ROADMAP.md](./ROADMAP.md)。

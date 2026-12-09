@@ -50,3 +50,13 @@ description: >-
    - 将“外部成熟方法论骨架 + 用户个人红线偏好 + 本机可用工具（如特定 MCP/脚本）”融合，按标准 YAML Frontmatter（`name`、`description`）编写清晰的 `SKILL.md`：
      - **仅限该项目专用的流程** → 存入 `<project>/.agents/skills/<skill-name>/SKILL.md`（并同步软链至 `<project>/.claude/skills/` 与 `.codex` 可见路径）；
      - **跨项目通用的能力** → 存入 `team-os` 源码仓的 `skills/<skill-name>/SKILL.md` 并运行一次 `install.sh` 全局生效。
+
+---
+
+## 动作四：收尾清理与可选对话归档（配合“一事一新对话”）
+
+Team OS 采用**文件系统持久化**——长期记忆（`memory/`）、员工调教（`roster/memories/`）与重度任务底稿（`tasks/`）全部落盘在项目目录中，后续新对话无需依赖历史聊天窗口。
+
+当上述记忆或手记更新落盘完成后：
+1. 可简短告知用户本次已更新的记忆文件清单，并顺带轻问一句是否需要将本条已完结对话**归档**（以防长期项目侧边栏对话堆积）；
+2. 若用户确认归档（或主动下达“沉淀完把这条对话归档”），可按内置 `conversations` 技能规范调用本地 `ConversationService/UpdateConversation` 将当前会话（`$ANTIGRAVITY_CONVERSATION_ID`）的 `annotations.archived` 设为 `true`（隐藏出默认列表，但保留本地完整记录随时可查；一次性无留痕必要的快问也可由用户直接删除）。

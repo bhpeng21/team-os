@@ -23,7 +23,12 @@ description: >-
    - `Eco`：日常轻量单主力高频闭环（推荐：日常语言学习、轻量笔记）；
    - `Standard`（推荐默认）：主力采数据与主创 + 关键节点拉 Codex/Claude 做 1 轮 L3 沙盒盲审挑刺（推荐：美股投研、全栈开发、跨界创作）；
    - `Max`：三家 L4 顶配思考强度全开（适合重仓终审、核心架构攻关）。
-5. **现有工具与初始底稿**：需绑定哪些已安装 MCP/CLI 工具（如美股绑定 `market-realtime`、开发绑定 GitLab 仓库路径）或初始持仓/参考样片？
+5. **现有工具、仓库协作与编译运行拓扑**：
+   - 需绑定哪些已安装 MCP/CLI 工具（如美股绑定 `market-realtime`）或初始资料？
+   - **若为代码/工程开发项目**，确认其代码托管与编译运行属于以下哪种拓扑：
+     1. **场景一（本地完整闭环 / GitHub & GitLab 克隆协作）**：代码与编译测试均在本机完成；若为团队公共仓库，确认是“团队共享 AI 配置（纳入 Git）”还是“个人私用防污染（写入本地 `.git/info/exclude`）”。
+     2. **场景二（本地 AI 开发 + 远端 SSH 编译测试混合模式）**：适用于远端内网/Linux 服务器无法直连外网 AI 服务，但编译工具链、依赖或测试环境在远端服务器、本机配有免密 SSH 的场景。需确认：**① SSH Host 别名/地址**、**② 远端专属隔离沙盒目录**、**③ 远端环境加载脚本与编译测试命令**。
+     3. **场景三（纯远端 SSH Host 直连模式）**：远端服务器自身可直连外网 AI 服务、直接在远端工作区开发（需在远端机器执行一次 `team-os/install.sh` 并准备远端 `codex` / `claude` CLI）。
 
 ## Step 2：运行确定性脚手架生成项目基地
 
@@ -49,8 +54,23 @@ python3 "<本技能目录>/scripts/scaffold_project.py" \
 
 脚手架生成后，根据用户在 Step 1 确认的具体答案：
 1. 编辑 `<目标项目>/AGENTS.md` 与 `<目标项目>/memory/guardrails.md`，填入该项目的真实数据源约束（如美股项目写明优先调用 `market-realtime` 获取实时盘前盘后报价、分时 K 线、VIX/美债与快讯）及个人红线；
-2. 按需增删或微调 `<目标项目>/roster/*.md` 中的员工角色卡（**不要在立项第 1 天凭空编造一堆死板的行业剧本 Playbooks**，保持只用通用调度动作起步）；
-3. 每次修改 `roster/` 后，执行一次角色同步编译：
+2. **代码与远程编译拓扑专项配置（按 Step 1 第 5 维所选场景落地）**：
+   - **团队公共 Git 仓个人私用防污染（场景一 / 场景二可选）**：若用户不希望将个人 AI 协作目录推送到公共 GitHub/GitLab 仓库，将 `AGENTS.md`、`CLAUDE.md`、`memory/`、`roster/`、`tasks/`、`.agents/`、`.codex/`、`.claude/` 追加写入 `<目标项目>/.git/info/exclude`（不触碰仓库公共 `.gitignore`）。
+   - **本地 AI 开发 + 远端 SSH 编译测试桥接（场景二必配）**：
+     - 在 `<目标项目>/AGENTS.md` 中固化**单向增量同步 + 非交互远端编译测试**标准范式（避免用零碎 `git commit/push` 传半成品，也防止非交互 SSH 挂起）：
+       ```bash
+       rsync -az --delete \
+         --exclude='.git' --exclude='memory/' --exclude='roster/' --exclude='tasks/' \
+         --exclude='.agents/' --exclude='.codex/' --exclude='.claude/' \
+         ./ <SSH主机>:<远端沙盒目录>/ \
+       && ssh -o BatchMode=yes -o ConnectTimeout=10 <SSH主机> \
+         "source <远端环境脚本> && cd <远端沙盒目录> && <编译与测试命令>"
+       ```
+       *(注：后续多工蜂 `git worktree` 并行施工时，各工蜂分别同步至 `<远端沙盒目录>_wt<N>` 独立子目录防冲突；模式 B 异构只读盲审官仅在本地审查代码 Diff 与拉回的编译测试日志，无需连接 SSH。)*
+     - 在 `<目标项目>/memory/guardrails.md` 中写入硬红线：**“远端 SSH 操作严格锁定在指定沙盒目录 `<远端沙盒目录>*` 内，严禁越界读写远端其他路径或执行高危系统命令。”**
+   - **纯远端 SSH Host 直连（场景三）**：提醒确认远端机器已运行 `./install.sh` 完成技能与规则软链挂载。
+3. 按需增删或微调 `<目标项目>/roster/*.md` 中的员工角色卡（**不要在立项第 1 天凭空编造一堆死板的行业剧本 Playbooks**，保持只用通用调度动作起步）；
+4. 每次修改 `roster/` 后，执行一次角色同步编译：
    ```bash
    python3 "<本技能目录>/scripts/scaffold_project.py" --mode sync-roles --path "<目标项目绝对路径>"
    ```
